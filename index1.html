@@ -1,0 +1,1795 @@
+[15.03.2026 13:36] OtecDamen⚫️🦅ジ ꘜ: <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>My Photo Editor</title>
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#1b1b1b;
+color:white;
+}
+
+.topbar{
+height:50px;
+background:#242424;
+display:flex;
+align-items:center;
+gap:8px;
+padding:8px;
+}
+
+.topbar button{
+background:#333;
+color:white;
+border:none;
+padding:6px 10px;
+border-radius:4px;
+cursor:pointer;
+}
+
+.topbar button:hover{
+background:#555;
+}
+
+.workspace{
+display:flex;
+height:calc(100vh - 50px);
+}
+
+.toolbar{
+width:70px;
+background:#222;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:10px;
+padding:10px;
+}
+
+.toolbar button{
+width:50px;
+height:40px;
+background:#333;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+.canvas-area{
+flex:1;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#2b2b2b;
+}
+
+canvas{
+background:white;
+border:2px solid #444;
+}
+
+.sidebar{
+width:220px;
+background:#222;
+padding:10px;
+overflow:auto;
+}
+
+#layers li{
+background:#333;
+margin:4px 0;
+padding:4px;
+cursor:pointer;
+}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+</head>
+
+<body>
+
+<div class="topbar">
+
+<button id="openBtn">Open</button>
+<button id="exportPNG">PNG</button>
+<button id="exportJPG">JPG</button>
+<button id="undoBtn">Undo</button>
+<button id="redoBtn">Redo</button>
+<button id="zoomIn">+</button>
+<button id="zoomOut">-</button>
+<button id="rotate">Rotate</button>
+
+</div>
+
+<div class="workspace">
+
+<div class="toolbar">
+
+<button id="selectTool">Select</button>
+<button id="brushTool">Brush</button>
+<button id="eraserTool">Erase</button>
+<button id="textTool">Text</button>
+<button id="rectTool">Rect</button>
+<button id="circleTool">Circle</button>
+<button id="lineTool">Line</button>
+<button id="gradientTool">Grad</button>
+
+</div>
+
+<div class="canvas-area">
+
+<canvas id="canvas" width="1000" height="600"></canvas>
+
+</div>
+
+<div class="sidebar">
+
+<h3>Layers</h3>
+<ul id="layers"></ul>
+
+<h3>Filters</h3>
+
+<button id="grayscale">Grayscale</button>
+<button id="sepia">Sepia</button>
+<button id="invert">Invert</button>
+<button id="blur">Blur</button>
+<button id="brightness">Brightness</button>
+
+</div>
+
+</div>
+
+<input type="file" id="fileInput" style="display:none">
+
+<script>
+
+const canvas = new fabric.Canvas("canvas")
+
+let history=[]
+let redo=[]
+
+function saveHistory(){
+redo=[]
+history.push(JSON.stringify(canvas))
+}
+
+canvas.on("object:added",saveHistory)
+canvas.on("object:modified",saveHistory)
+
+function refreshLayers(){
+
+const list=document.getElementById("layers")
+list.innerHTML=""
+
+canvas.getObjects().forEach((obj,i)=>{
+
+const li=document.createElement("li")
+
+li.textContent="Layer "+(i+1)
+
+li.onclick=()=>{
+canvas.setActiveObject(obj)
+}
+
+list.appendChild(li)
+
+})
+
+}
+
+canvas.on("object:added",refreshLayers)
+canvas.on("object:removed",refreshLayers)
+
+document.getElementById("openBtn").onclick=()=>{
+document.getElementById("fileInput").click()
+}
+
+document.getElementById("fileInput").onchange=function(e){
+
+const file=e.target.files[0]
+
+const url=URL.createObjectURL(file)
+
+fabric.Image.fromURL(url,function(img){
+
+img.left=100
+img.top=100
+
+canvas.add(img)
+
+})
+
+}
+
+document.getElementById("brushTool").onclick=()=>{
+
+canvas.isDrawingMode=true
+
+canvas.freeDrawingBrush.width=5
+
+canvas.freeDrawingBrush.color="black"
+
+}
+
+document.getElementById("eraserTool").onclick=()=>{
+
+canvas.isDrawingMode=true
+
+canvas.freeDrawingBrush.width=20
+
+canvas.freeDrawingBrush.color="white"
+
+}
+
+document.getElementById("selectTool").onclick=()=>{
+
+canvas.isDrawingMode=false
+
+}
+
+document.getElementById("textTool").onclick=()=>{
+
+const text=new fabric.IText("Text",{left:200,top:200})
+
+canvas.add(text)
+
+}
+
+document.getElementById("rectTool").onclick=()=>{
+
+const rect=new fabric.Rect({
+
+left:200,
+top:200,
+width:150,
+height:100,
+fill:"red"
+
+})
+
+canvas.add(rect)
+
+}
+
+document.getElementById("circleTool").onclick=()=>{
+
+const circle=new fabric.Circle({
+
+radius:50,
+left:200,
+top:200,
+fill:"blue"
+
+})
+
+canvas.add(circle)
+
+}
+
+document.getElementById("lineTool").onclick=()=>{
+
+const line=new fabric.
+[15.03.2026 13:36] OtecDamen⚫️🦅ジ ꘜ: Line([50,50,200,200],{stroke:"black"})
+
+canvas.add(line)
+
+}
+
+document.getElementById("gradientTool").onclick=()=>{
+
+const obj=canvas.getActiveObject()
+
+if(!obj)return
+
+const grad=new fabric.Gradient({
+
+type:'linear',
+coords:{x1:0,y1:0,x2:obj.width,y2:obj.height},
+
+colorStops:[
+{offset:0,color:'red'},
+{offset:1,color:'yellow'}
+]
+
+})
+
+obj.set('fill',grad)
+
+canvas.renderAll()
+
+}
+
+function applyFilter(filter){
+
+const obj=canvas.getActiveObject()
+
+if(!obj)return
+
+obj.filters.push(filter)
+
+obj.applyFilters()
+
+canvas.renderAll()
+
+}
+
+document.getElementById("grayscale").onclick=()=>{
+applyFilter(new fabric.Image.filters.Grayscale())
+}
+
+document.getElementById("sepia").onclick=()=>{
+applyFilter(new fabric.Image.filters.Sepia())
+}
+
+document.getElementById("invert").onclick=()=>{
+applyFilter(new fabric.Image.filters.Invert())
+}
+
+document.getElementById("blur").onclick=()=>{
+applyFilter(new fabric.Image.filters.Blur({blur:0.5}))
+}
+
+document.getElementById("brightness").onclick=()=>{
+applyFilter(new fabric.Image.filters.Brightness({brightness:0.3}))
+}
+
+document.getElementById("exportPNG").onclick=()=>{
+
+const link=document.createElement("a")
+
+link.href=canvas.toDataURL({format:"png"})
+
+link.download="image.png"
+
+link.click()
+
+}
+
+document.getElementById("exportJPG").onclick=()=>{
+
+const link=document.createElement("a")
+
+link.href=canvas.toDataURL({format:"jpeg"})
+
+link.download="image.jpg"
+
+link.click()
+
+}
+
+document.getElementById("undoBtn").onclick=()=>{
+
+if(history.length){
+
+redo.push(JSON.stringify(canvas))
+
+canvas.loadFromJSON(history.pop(),()=>{
+
+canvas.renderAll()
+
+})
+
+}
+
+}
+
+document.getElementById("redoBtn").onclick=()=>{
+
+if(redo.length){
+
+history.push(JSON.stringify(canvas))
+
+canvas.loadFromJSON(redo.pop(),()=>{
+
+canvas.renderAll()
+
+})
+
+}
+
+}
+
+document.getElementById("zoomIn").onclick=()=>{
+
+canvas.setZoom(canvas.getZoom()*1.1)
+
+}
+
+document.getElementById("zoomOut").onclick=()=>{
+
+canvas.setZoom(canvas.getZoom()*0.9)
+
+}
+
+document.getElementById("rotate").onclick=()=>{
+
+const obj=canvas.getActiveObject()
+
+if(obj){
+
+obj.rotate(obj.angle+15)
+
+canvas.renderAll()
+
+}
+
+}
+
+canvas.upperCanvasEl.addEventListener("dragover",e=>{
+e.preventDefault()
+})
+
+canvas.upperCanvasEl.addEventListener("drop",e=>{
+
+e.preventDefault()
+
+const file=e.dataTransfer.files[0]
+
+const url=URL.createObjectURL(file)
+
+fabric.Image.fromURL(url,function(img){
+
+canvas.add(img)
+
+})
+
+})
+
+</script>
+
+</body>
+</html>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: loader-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-gradient);
+            transition: width 0.3s;
+        }
+        
+        .app-container {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+    </style>
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loader">
+            <div class="loader-spinner"></div>
+            <div class="loader-text">MEGA PHOTO EDITOR PRO</div>
+            <div class="loader-progress">
+                <div class="loader-progress-bar" id="loading-progress"></div>
+            </div>
+            <div style="margin-top: 20px; color: var(--text-secondary);" id="loading-status">Загрузка модулей...</div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div class="app-container" id="app-container">
+        <!-- Top Toolbar -->
+        <header class="top-toolbar">
+            <div class="toolbar-left">
+                <div class="logo">
+                    <i class="fas fa-crown" style="color: gold;"></i>
+                    <span>MEGA<span class="logo-pro">EDITOR</span></span>
+                </div>
+                
+                <div class="toolbar-divider"></div>
+                
+                <div class="toolbar-menu">
+                    <button class="menu-btn" data-menu="file"><i class="fas fa-file"></i> Файл</button>
+                    <button class="menu-btn" data-menu="edit"><i class="fas fa-edit"></i> Правка</button>
+                    <button class="menu-btn" data-menu="image"><i class="fas fa-image"></i> Изображение</button>
+                    <button class="menu-btn" data-menu="layer"><i class="fas fa-layer-group"></i> Слой</button>
+                    <button class="menu-btn" data-menu="select"><i class="fas fa-vector-square"></i> Выделение</button>
+                    <button class="menu-btn" data-menu="filter"><i class="fas fa-filter"></i> Фильтр</button>
+                    <button class="menu-btn" data-menu="view"><i class="fas fa-eye"></i> Вид</button>
+                    <button class="menu-btn" data-menu="window"><i class="fas fa-window-maximize"></i> Окно</button>
+                    <button class="menu-btn" data-menu="help"><i class="fas fa-question-circle"></i> Помощь</button>
+                </div>
+            </div>
+            
+            <div class="toolbar-right">
+                <button class="icon-btn" id="workspace-toggle" title="Переключить рабочее пространство">
+                    <i class="fas fa-columns"></i>
+                </button>
+                <button class="icon-btn" id="theme-toggle" title="Сменить тему">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="icon-btn" id="fullscreen-toggle" title="Полный экран">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <div class="user-profile">
+                    <img src="https://via.placeholder.com/32x32" alt="User" class="user-avatar">
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <!-- Left Sidebar - Tools -->
+            <div class="sidebar left-sidebar" id="left-sidebar">
+                <div class="sidebar-header">
+                    <h3><i class="fas fa-tools"></i> ИНСТРУМЕНТЫ</h3>
+                    <button class="sidebar-toggle" data-sidebar="left">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                </div>
+                
+                <div class="sidebar-content">
+                    <!-- Selection Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Выделение</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="rect-select" title="Прямоугольное выделение (M)">
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <i class="fas fa-square"></i>
+                                <span>Прямоугольник</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ellipse-select" title="Эллиптическое выделение">
+                                <i class="far fa-circle"></i>
+                                <span>Эллипс</span>
+                            </button>
+                            <button class="tool-btn" data-tool="lasso" title="Лассо (L)">
+                                <i class="fas fa-draw-polygon"></i>
+                                <span>Лассо</span>
+                            </button>
+                            <button class="tool-btn" data-tool="polygon" title="Многоугольное лассо">
+                                <i class="fas fa-dragon"></i>
+                                <span>Многоугольник</span>
+                            </button>
+                            <button class="tool-btn" data-tool="magic-wand" title="Волшебная палочка (W)">
+                                <i class="fas fa-magic"></i>
+                                <span>Волшебная</span>
+                            </button>
+                            <button class="tool-btn" data-tool="quick-select" title="Быстрое выделение">
+                                <i class="fas fa-paint-brush"></i>
+                                <span>Быстрое</span>
+                            </button>
+                            <button class="tool-btn" data-tool="color-range" title="Цветовой диапазон">
+                                <i class="fas fa-palette"></i>
+                                <span>Диапазон</span>
+                            </button>
+                            <button class="tool-btn" data-tool="focus-area" title="Область фокуса (ИИ)">
+                                <i class="fas fa-brain"></i>
+                                <span>ИИ-фокус</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Drawing Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Рисование</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="brush" title="Кисть (B)">
+                                <i class="fas fa-paint-brush"></i>
+                                <span>Кисть</span>
+                            </button>
+                            <button class="tool-btn" data-tool="pencil" title="Карандаш">
+                                <i class="fas fa-pencil-alt"></i>
+                                <span>Карандаш</span>
+                            </button>
+                            <button class="tool-btn" data-tool="eraser" title="Ластик (E)">
+                                <i class="fas fa-eraser"></i>
+                                <span>Ластик</span>
+                            </button>
+                            <button class="tool-btn" data-tool="gradient" title="Градиент (G)">
+                                <i class="fas fa-sliders-h"></i>
+                                <span>Градиент</span>
+                            </button>
+                            <button class="tool-btn" data-tool="bucket" title="Заливка (G)">
+                                <i class="fas fa-fill-drip"></i>
+                                <span>Заливка</span>
+                            </button>
+                            <button class="tool-btn" data-tool="pattern" title="Узор">
+                                <i class="fas fa-border-all"></i>
+                                <span>Узор</span>
+                            </button>
+                            <button class="tool-btn" data-tool="history-brush" title="Архивная кисть (Y)">
+                                <i class="fas fa-history"></i>
+                                <span>Архивная</span>
+                            </button>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <button class="tool-btn" data-tool="art-history" title="Художественная">
+                                <i class="fas fa-palette"></i>
+                                <span>Художественная</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Retouching Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Ретушь</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="clone-stamp" title="Штамп (S)">
+                                <i class="fas fa-clone"></i>
+                                <span>Штамп</span>
+                            </button>
+                            <button class="tool-btn" data-tool="healing" title="Восстанавливающая (J)">
+                                <i class="fas fa-brush"></i>
+                                <span>Восстановление</span>
+                            </button>
+                            <button class="tool-btn" data-tool="patch" title="Заплатка">
+                                <i class="fas fa-puzzle-piece"></i>
+                                <span>Заплатка</span>
+                            </button>
+                            <button class="tool-btn" data-tool="red-eye" title="Красные глаза">
+                                <i class="fas fa-eye"></i>
+                                <span>Красные глаза</span>
+                            </button>
+                            <button class="tool-btn" data-tool="spot-healing" title="Точечная">
+                                <i class="fas fa-mouse-pointer"></i>
+                                <span>Точечная</span>
+                            </button>
+                            <button class="tool-btn" data-tool="content-aware" title="С учетом содержимого">
+                                <i class="fas fa-magic"></i>
+                                <span>Смарт-заливка</span>
+                            </button>
+                            <button class="tool-btn" data-tool="skin-smoothing" title="Сглаживание кожи">
+                                <i class="fas fa-hand-holding-heart"></i>
+                                <span>Кожа</span>
+                            </button>
+                            <button class="tool-btn" data-tool="teeth-whitening" title="Отбеливание зубов">
+                                <i class="fas fa-tooth"></i>
+                                <span>Зубы</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Adjustment Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Коррекция</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="dodge" title="Осветлитель (O)">
+                                <i class="fas fa-sun"></i>
+                                <span>Осветлитель</span>
+                            </button>
+                            <button class="tool-btn" data-tool="burn" title="Затемнитель">
+                                <i class="fas fa-moon"></i>
+                                <span>Затемнитель</span>
+                            </button>
+                            <button class="tool-btn" data-tool="sponge" title="Губка">
+                                <i class="fas fa-spa"></i>
+                                <span>Губка</span>
+                            </button>
+                            <button class="tool-btn" data-tool="blur" title="Размытие">
+                                <i class="fas fa-tint"></i>
+                                <span>Размытие</span>
+                            </button>
+                            <button class="tool-btn" data-tool="sharpen" title="Резкость">
+                                <i class="fas fa-crosshairs"></i>
+                                <span>Резкость</span>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: </button>
+                            <button class="tool-btn" data-tool="smudge" title="Палец">
+                                <i class="fas fa-hand-peace"></i>
+                                <span>Палец</span>
+                            </button>
+                            <button class="tool-btn" data-tool="color-replace" title="Замена цвета">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Замена цвета</span>
+                            </button>
+                            <button class="tool-btn" data-tool="mixer-brush" title="Микс-кисть">
+                                <i class="fas fa-blender"></i>
+                                <span>Микс-кисть</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Vector Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Вектор</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="pen" title="Перо (P)">
+                                <i class="fas fa-pen-fancy"></i>
+                                <span>Перо</span>
+                            </button>
+                            <button class="tool-btn" data-tool="add-anchor" title="Добавить опорную точку">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>+ Точка</span>
+                            </button>
+                            <button class="tool-btn" data-tool="delete-anchor" title="Удалить опорную точку">
+                                <i class="fas fa-minus-circle"></i>
+                                <span>- Точка</span>
+                            </button>
+                            <button class="tool-btn" data-tool="convert-point" title="Преобразовать точку">
+                                <i class="fas fa-vector-square"></i>
+                                <span>Преобразовать</span>
+                            </button>
+                            <button class="tool-btn" data-tool="path-select" title="Выделение контура">
+                                <i class="fas fa-mouse-pointer"></i>
+                                <span>Выделение</span>
+                            </button>
+                            <button class="tool-btn" data-tool="direct-select" title="Частичное выделение">
+                                <i class="fas fa-arrow-pointer"></i>
+                                <span>Частичное</span>
+                            </button>
+                            <button class="tool-btn" data-tool="rectangle" title="Прямоугольник (U)">
+                                <i class="fas fa-square"></i>
+                                <span>Прямоугольник</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ellipse" title="Эллипс">
+                                <i class="far fa-circle"></i>
+                                <span>Эллипс</span>
+                            </button>
+                            <button class="tool-btn" data-tool="polygon" title="Многоугольник">
+                                <i class="fas fa-draw-polygon"></i>
+                                <span>Многоугольник</span>
+                            </button>
+                            <button class="tool-btn" data-tool="line" title="Линия">
+                                <i class="fas fa-slash"></i>
+                                <span>Линия</span>
+                            </button>
+                            <button class="tool-btn" data-tool="custom-shape" title="Произвольная фигура">
+                                <i class="fas fa-shapes"></i>
+                                <span>Фигура</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 3D Tools -->
+                    <div class="tool-group">
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <div class="tool-group-title">3D</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="3d-rotate" title="3D-вращение">
+                                <i class="fas fa-cube"></i>
+                                <span>3D-вращение</span>
+                            </button>
+                            <button class="tool-btn" data-tool="3d-pan" title="3D-панорамирование">
+                                <i class="fas fa-arrows-alt"></i>
+                                <span>3D-панорама</span>
+                            </button>
+                            <button class="tool-btn" data-tool="3d-zoom" title="3D-масштаб">
+                                <i class="fas fa-search-plus"></i>
+                                <span>3D-масштаб</span>
+                            </button>
+                            <button class="tool-btn" data-tool="3d-material" title="Материалы">
+                                <i class="fas fa-paint-roller"></i>
+                                <span>Материалы</span>
+                            </button>
+                            <button class="tool-btn" data-tool="3d-light" title="Освещение">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Освещение</span>
+                            </button>
+                            <button class="tool-btn" data-tool="3d-camera" title="Камера">
+                                <i class="fas fa-camera"></i>
+                                <span>Камера</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Искусственный интеллект</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="ai-upscale" title="ИИ-апскейл">
+                                <i class="fas fa-expand-arrows-alt"></i>
+                                <span>Увеличение</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-denoise" title="ИИ-шумоподавление">
+                                <i class="fas fa-volume-mute"></i>
+                                <span>Шумоподавление</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-colorize" title="ИИ-раскраска">
+                                <i class="fas fa-palette"></i>
+                                <span>Раскраска</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-restore" title="ИИ-восстановление">
+                                <i class="fas fa-wrench"></i>
+                                <span>Восстановление</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-remove-bg" title="Удаление фона">
+                                <i class="fas fa-cut"></i>
+                                <span>Удалить фон</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-generate" title="Генерация изображения">
+                                <i class="fas fa-robot"></i>
+                                <span>Генерация</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-inpaint" title="Инпейнтинг">
+                                <i class="fas fa-paint-brush"></i>
+                                <span>Инпейнтинг</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-outpaint" title="Аутпейнтинг">
+                                <i class="fas fa-expand"></i>
+                                <span>Аутпейнтинг</span>
+                            </button>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <button class="tool-btn" data-tool="ai-style-transfer" title="Перенос стиля">
+                                <i class="fas fa-paint-roller"></i>
+                                <span>Перенос стиля</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-face-swap" title="Замена лица">
+                                <i class="fas fa-face-smile"></i>
+                                <span>Замена лица</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-aging" title="Старение/омоложение">
+                                <i class="fas fa-clock"></i>
+                                <span>Старение</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ai-emotion" title="Изменение эмоций">
+                                <i class="fas fa-smile"></i>
+                                <span>Эмоции</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Animation Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Анимация</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="timeline" title="Временная шкала">
+                                <i class="fas fa-clock"></i>
+                                <span>Таймлайн</span>
+                            </button>
+                            <button class="tool-btn" data-tool="keyframe" title="Ключевые кадры">
+                                <i class="fas fa-key"></i>
+                                <span>Ключевые</span>
+                            </button>
+                            <button class="tool-btn" data-tool="tween" title="Автоматизация">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Автоматизация</span>
+                            </button>
+                            <button class="tool-btn" data-tool="onion-skin" title="Луковая кожица">
+                                <i class="fas fa-layer-group"></i>
+                                <span>Луковая</span>
+                            </button>
+                            <button class="tool-btn" data-tool="frame" title="Кадры">
+                                <i class="fas fa-film"></i>
+                                <span>Кадры</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Navigation Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Навигация</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="move" title="Перемещение (V)">
+                                <i class="fas fa-arrows-alt"></i>
+                                <span>Перемещение</span>
+                            </button>
+                            <button class="tool-btn" data-tool="hand" title="Рука (H)">
+                                <i class="fas fa-hand-paper"></i>
+                                <span>Рука</span>
+                            </button>
+                            <button class="tool-btn" data-tool="zoom" title="Масштаб (Z)">
+                                <i class="fas fa-search-plus"></i>
+                                <span>Масштаб</span>
+                            </button>
+                            <button class="tool-btn" data-tool="rotate-view" title="Поворот вида">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Поворот</span>
+                            </button>
+                            <button class="tool-btn" data-tool="crop" title="Кадрирование (C)">
+                                <i class="fas fa-crop-alt"></i>
+                                <span>Кадрирование</span>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: </button>
+                            <button class="tool-btn" data-tool="slice" title="Нарезка">
+                                <i class="fas fa-cut"></i>
+                                <span>Нарезка</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Measurement Tools -->
+                    <div class="tool-group">
+                        <div class="tool-group-title">Измерение</div>
+                        <div class="tool-grid">
+                            <button class="tool-btn" data-tool="eyedropper" title="Пипетка (I)">
+                                <i class="fas fa-eye-dropper"></i>
+                                <span>Пипетка</span>
+                            </button>
+                            <button class="tool-btn" data-tool="ruler" title="Линейка">
+                                <i class="fas fa-ruler"></i>
+                                <span>Линейка</span>
+                            </button>
+                            <button class="tool-btn" data-tool="note" title="Заметки">
+                                <i class="fas fa-sticky-note"></i>
+                                <span>Заметки</span>
+                            </button>
+                            <button class="tool-btn" data-tool="count" title="Счетчик">
+                                <i class="fas fa-calculator"></i>
+                                <span>Счетчик</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-footer">
+                    <div class="color-picker-mini">
+                        <div class="color-foreground" style="background: #000000;" id="fg-color"></div>
+                        <div class="color-background" style="background: #ffffff;" id="bg-color"></div>
+                        <button class="swap-colors" id="swap-colors"><i class="fas fa-arrow-down"></i></button>
+                        <button class="default-colors" id="default-colors"><i class="fas fa-undo"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Center Area - Canvas -->
+            <div class="center-area">
+                <div class="canvas-container" id="canvas-container">
+                    <!-- Multiple canvases for layers and effects -->
+                    <canvas id="canvas-background" class="canvas-layer"></canvas>
+                    <canvas id="canvas-main" class="canvas-layer"></canvas>
+                    <canvas id="canvas-overlay" class="canvas-layer"></canvas>
+                    <canvas id="canvas-selection" class="canvas-layer"></canvas>
+                    <canvas id="canvas-guides" class="canvas-layer"></canvas>
+                    <canvas id="canvas-3d" class="canvas-layer" style="display: none;"></canvas>
+                    
+                    <!-- Drop zone overlay -->
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <h2>Перетащите изображение сюда</h2>
+                        <p>или нажмите для выбора файла</p>
+                        <button class="browse-btn" id="browse-btn">Выбрать файл</button>
+                        <div class="supported-formats">
+                            Поддерживаемые форматы: PSD, AI, PDF, JPG, PNG, GIF, BMP, TIFF, RAW, HEIC, WEBP
+                        </div>
+                    </div>
+                    
+                    <!-- Rulers -->
+                    <div class="ruler ruler-horizontal" id="ruler-h">
+                        <canvas id="ruler-h-canvas" width="1000" height="20"></canvas>
+                    </div>
+                    <div class="ruler ruler-vertical" id="ruler-v">
+                        <canvas id="ruler-v-canvas" width="20" height="1000"></canvas>
+                    </div>
+                    
+                    <!-- Guides -->
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <div class="guides" id="guides"></div>
+                    
+                    <!-- Canvas controls -->
+                    <div class="canvas-controls">
+                        <div class="zoom-controls">
+                            <button class="control-btn" id="zoom-out"><i class="fas fa-minus"></i></button>
+                            <span id="zoom-level">100%</span>
+                            <button class="control-btn" id="zoom-in"><i class="fas fa-plus"></i></button>
+                            <button class="control-btn" id="fit-screen"><i class="fas fa-compress-alt"></i></button>
+                            <button class="control-btn" id="actual-size"><i class="fas fa-expand-alt"></i></button>
+                        </div>
+                        <div class="view-controls">
+                            <button class="control-btn" id="toggle-grid"><i class="fas fa-grid"></i></button>
+                            <button class="control-btn" id="toggle-rulers"><i class="fas fa-ruler"></i></button>
+                            <button class="control-btn" id="toggle-guides"><i class="fas fa-grip-lines"></i></button>
+                            <button class="control-btn" id="toggle-snapping"><i class="fas fa-magnet"></i></button>
+                        </div>
+                    </div>
+                    
+                    <!-- Canvas info -->
+                    <div class="canvas-info">
+                        <span id="canvas-dimensions">Размер: -</span>
+                        <span id="canvas-position">X: 0, Y: 0</span>
+                        <span id="canvas-color">Цвет: -</span>
+                        <span id="canvas-memory">Память: 0 MB</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Sidebar - Properties & Layers -->
+            <div class="sidebar right-sidebar" id="right-sidebar">
+                <div class="sidebar-header">
+                    <button class="sidebar-toggle" data-sidebar="right">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <h3><i class="fas fa-sliders-h"></i> СВОЙСТВА</h3>
+                </div>
+                
+                <div class="sidebar-content">
+                    <!-- Tabs -->
+                    <div class="properties-tabs">
+                        <button class="tab-btn active" data-tab="layers"><i class="fas fa-layer-group"></i> Слои</button>
+                        <button class="tab-btn" data-tab="properties"><i class="fas fa-sliders-h"></i> Свойства</button>
+                        <button class="tab-btn" data-tab="adjustments"><i class="fas fa-adjust"></i> Коррекция</button>
+                        <button class="tab-btn" data-tab="filters"><i class="fas fa-filter"></i> Фильтры</button>
+                        <button class="tab-btn" data-tab="history"><i class="fas fa-history"></i> История</button>
+                        <button class="tab-btn" data-tab="channels"><i class="fas fa-eye"></i> Каналы</button>
+                        <button class="tab-btn" data-tab="paths"><i class="fas fa-vector-square"></i> Контуры</button>
+                        <button class="tab-btn" data-tab="brushes"><i class="fas fa-paint-brush"></i> Кисти</button>
+                        <button class="tab-btn" data-tab="swatches"><i class="fas fa-palette"></i> Образцы</button>
+                        <button class="tab-btn" data-tab="gradients"><i class="fas fa-sliders-h"></i> Градиенты</button>
+                        <button class="tab-btn" data-tab="3d"><i class="fas fa-cube"></i> 3D</button>
+                        <button class="tab-btn" data-tab="animation"><i class="fas fa-film"></i> Анимация</button>
+                        <button class="tab-btn" data-tab="info"><i class="fas fa-info-circle"></i> Инфо</button>
+                    </div>
+                    
+                    <!-- Layers Panel -->
+                    <div class="tab-panel active" id="layers-panel">
+                        <div class="panel-header">
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <h4>СЛОИ</h4>
+                            <div class="panel-actions">
+                                <button class="panel-btn" id="new-layer" title="Новый слой (Ctrl+Shift+N)"><i class="fas fa-plus"></i></button>
+                                <button class="panel-btn" id="duplicate-layer" title="Дублировать слой"><i class="fas fa-copy"></i></button>
+                                <button class="panel-btn" id="delete-layer" title="Удалить слой"><i class="fas fa-trash"></i></button>
+                                <button class="panel-btn" id="merge-layers" title="Объединить слои (Ctrl+E)"><i class="fas fa-compress-alt"></i></button>
+                                <button class="panel-btn" id="flatten-image" title="Свести изображение"><i class="fas fa-layer-group"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="layers-list" id="layers-list">
+                            <!-- Layers will be added dynamically -->
+                            <div class="layer-item active" data-layer-id="0">
+                                <div class="layer-preview">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                <div class="layer-details">
+                                    <div class="layer-name">
+                                        <input type="text" value="Фоновый слой" readonly>
+                                    </div>
+                                    <div class="layer-controls">
+                                        <button class="layer-visibility"><i class="fas fa-eye"></i></button>
+                                        <button class="layer-lock"><i class="fas fa-lock-open"></i></button>
+                                        <button class="layer-menu"><i class="fas fa-ellipsis-v"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="layer-properties">
+                            <div class="blend-mode">
+                                <label>Режим:</label>
+                                <select id="blend-mode">
+                                    <option value="normal">Нормальный</option>
+                                    <option value="dissolve">Растворение</option>
+                                    <option value="darken">Затемнение</option>
+                                    <option value="multiply">Умножение</option>
+                                    <option value="color-burn">Затемнение основы</option>
+                                    <option value="linear-burn">Линейное затемнение</option>
+                                    <option value="lighten">Осветление</option>
+                                    <option value="screen">Осветление</option>
+                                    <option value="color-dodge">Осветление основы</option>
+                                    <option value="linear-dodge">Линейное осветление</option>
+                                    <option value="overlay">Перекрытие</option>
+                                    <option value="soft-light">Мягкий свет</option>
+                                    <option value="hard-light">Жесткий свет</option>
+                                    <option value="vivid-light">Яркий свет</option>
+                                    <option value="linear-light">Линейный свет</option>
+                                    <option value="pin-light">Узкий свет</option>
+                                    <option value="hard-mix">Жесткое смешение</option>
+                                    <option value="difference">Разница</option>
+                                    <option value="exclusion">Исключение</option>
+                                    <option value="subtract">Вычитание</option>
+                                    <option value="divide">Разделение</option>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <option value="hue">Оттенок</option>
+                                    <option value="saturation">Насыщенность</option>
+                                    <option value="color">Цветность</option>
+                                    <option value="luminosity">Яркость</option>
+                                    <option value="darker">Темнее</option>
+                                    <option value="lighter">Светлее</option>
+                                </select>
+                            </div>
+                            
+                            <div class="opacity-control">
+                                <label>Непрозрачность:</label>
+                                <input type="range" id="layer-opacity" min="0" max="100" value="100">
+                                <span id="opacity-value">100%</span>
+                            </div>
+                            
+                            <div class="fill-control">
+                                <label>Заливка:</label>
+                                <input type="range" id="layer-fill" min="0" max="100" value="100">
+                                <span id="fill-value">100%</span>
+                            </div>
+                            
+                            <div class="layer-masks">
+                                <button class="mask-btn" id="add-mask"><i class="fas fa-mask"></i> Добавить маску</button>
+                                <button class="mask-btn" id="add-clipping"><i class="fas fa-scissors"></i> Обтравочная маска</button>
+                            </div>
+                            
+                            <div class="layer-effects">
+                                <button class="effect-btn" id="layer-effects"><i class="fas fa-star"></i> Стили слоя</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Properties Panel -->
+                    <div class="tab-panel" id="properties-panel">
+                        <div class="panel-header">
+                            <h4>СВОЙСТВА ИНСТРУМЕНТА</h4>
+                        </div>
+                        
+                        <div class="properties-content" id="tool-properties">
+                            <!-- Brush Properties -->
+                            <div class="property-group" id="brush-properties">
+                                <h5>Кисть</h5>
+                                <div class="property-item">
+                                    <label>Размер:</label>
+                                    <input type="range" id="brush-size" min="1" max="500" value="20">
+                                    <span class="property-value" id="brush-size-value">20px</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Жесткость:</label>
+                                    <input type="range" id="brush-hardness" min="0" max="100" value="100">
+                                    <span class="property-value" id="brush-hardness-value">100%</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Непрозрачность:</label>
+                                    <input type="range" id="brush-opacity" min="0" max="100" value="100">
+                                    <span class="property-value" id="brush-opacity-value">100%</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Поток:</label>
+                                    <input type="range" id="brush-flow" min="0" max="100" value="100">
+                                    <span class="property-value" id="brush-flow-value">100%</span>
+                                </div>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <div class="property-item checkbox">
+                                    <label>
+                                        <input type="checkbox" id="brush-airbrush"> Аэрограф
+                                    </label>
+                                </div>
+                                
+                                <div class="property-item checkbox">
+                                    <label>
+                                        <input type="checkbox" id="brush-tablet-pressure"> Нажим планшета
+                                    </label>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Форма:</label>
+                                    <select id="brush-shape">
+                                        <option value="round">Круглая</option>
+                                        <option value="square">Квадратная</option>
+                                        <option value="line">Линия</option>
+                                        <option value="diamond">Ромб</option>
+                                        <option value="star">Звезда</option>
+                                        <option value="custom">Пользовательская</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Угол:</label>
+                                    <input type="range" id="brush-angle" min="0" max="360" value="0">
+                                    <span class="property-value">0°</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Интервал:</label>
+                                    <input type="range" id="brush-spacing" min="1" max="500" value="25">
+                                    <span class="property-value">25%</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Разброс:</label>
+                                    <input type="range" id="brush-scatter" min="0" max="500" value="0">
+                                    <span class="property-value">0%</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Text Properties -->
+                            <div class="property-group" id="text-properties" style="display: none;">
+                                <h5>Текст</h5>
+                                <div class="property-item">
+                                    <label>Шрифт:</label>
+                                    <select id="font-family">
+                                        <option value="Arial">Arial</option>
+                                        <option value="Helvetica">Helvetica</option>
+                                        <option value="Times New Roman">Times New Roman</option>
+                                        <option value="Courier New">Courier New</option>
+                                        <option value="Georgia">Georgia</option>
+                                        <option value="Verdana">Verdana</option>
+                                        <option value="Inter">Inter</option>
+                                        <option value="Roboto">Roboto</option>
+                                        <option value="Montserrat">Montserrat</option>
+                                        <option value="Open Sans">Open Sans</option>
+                                        <option value="Lato">Lato</option>
+                                        <option value="Poppins">Poppins</option>
+                                        <option value="Playfair Display">Playfair Display</option>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <option value="Source Code Pro">Source Code Pro</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Начертание:</label>
+                                    <select id="font-weight">
+                                        <option value="100">Тонкое (100)</option>
+                                        <option value="200">Доп. светлое (200)</option>
+                                        <option value="300">Светлое (300)</option>
+                                        <option value="400">Обычное (400)</option>
+                                        <option value="500">Среднее (500)</option>
+                                        <option value="600">Полужирное (600)</option>
+                                        <option value="700">Жирное (700)</option>
+                                        <option value="800">Сверхжирное (800)</option>
+                                        <option value="900">Тяжелое (900)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Размер:</label>
+                                    <input type="number" id="font-size" min="1" max="500" value="36">
+                                    <span>px</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Межстрочный:</label>
+                                    <input type="number" id="line-height" min="0" max="500" value="120">
+                                    <span>%</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Трекинг:</label>
+                                    <input type="range" id="letter-spacing" min="-10" max="20" value="0">
+                                    <span>0</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Цвет:</label>
+                                    <input type="color" id="text-color" value="#000000">
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Стиль:</label>
+                                    <div class="button-group">
+                                        <button class="style-btn" id="text-bold"><i class="fas fa-bold"></i></button>
+                                        <button class="style-btn" id="text-italic"><i class="fas fa-italic"></i></button>
+                                        <button class="style-btn" id="text-underline"><i class="fas fa-underline"></i></button>
+                                        <button class="style-btn" id="text-strikethrough"><i class="fas fa-strikethrough"></i></button>
+                                        <button class="style-btn" id="text-overline"><i class="fas fa-overline"></i></button>
+                                        <button class="style-btn" id="text-small-caps"><i class="fas fa-text-height"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Выравнивание:</label>
+                                    <div class="button-group">
+                                        <button class="style-btn active" id="align-left"><i class="fas fa-align-left"></i></button>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <button class="style-btn" id="align-center"><i class="fas fa-align-center"></i></button>
+                                        <button class="style-btn" id="align-right"><i class="fas fa-align-right"></i></button>
+                                        <button class="style-btn" id="align-justify"><i class="fas fa-align-justify"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Деформация:</label>
+                                    <select id="text-warp">
+                                        <option value="none">Нет</option>
+                                        <option value="arc">Дуга</option>
+                                        <option value="arch">Арка</option>
+                                        <option value="bulge">Выпуклость</option>
+                                        <option value="shell">Ракушка</option>
+                                        <option value="flag">Флаг</option>
+                                        <option value="wave">Волна</option>
+                                        <option value="fish">Рыба</option>
+                                        <option value="rise">Подъем</option>
+                                        <option value="fisheye">Рыбий глаз</option>
+                                        <option value="inflate">Надувание</option>
+                                        <option value="squeeze">Сжатие</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Gradient Properties -->
+                            <div class="property-group" id="gradient-properties" style="display: none;">
+                                <h5>Градиент</h5>
+                                <div class="property-item">
+                                    <label>Тип:</label>
+                                    <select id="gradient-type">
+                                        <option value="linear">Линейный</option>
+                                        <option value="radial">Радиальный</option>
+                                        <option value="angular">Угловой</option>
+                                        <option value="reflected">Отраженный</option>
+                                        <option value="diamond">Ромбовидный</option>
+                                        <option value="spiral">Спиральный</option>
+                                        <option value="shapeburst">Объемный</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="gradient-editor">
+                                    <div class="gradient-preview" id="gradient-preview"></div>
+                                    <div class="gradient-stops" id="gradient-stops">
+                                        <div class="gradient-stop" style="left: 0%; background: #ff0000;"></div>
+                                        <div class="gradient-stop" style="left: 50%; background: #00ff00;"></div>
+                                        <div class="gradient-stop" style="left: 100%; background: #0000ff;"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Сглаживание:</label>
+                                    <input type="range" id="gradient-smoothness" min="0" max="100" value="100">
+                                </div>
+                                
+                                <div class="property-item checkbox">
+                                    <label>
+                                        <input type="checkbox" id="gradient-dither"> Дизеринг
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: </label>
+                                </div>
+                                
+                                <div class="property-item checkbox">
+                                    <label>
+                                        <input type="checkbox" id="gradient-reverse"> Обратить
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <!-- Shape Properties -->
+                            <div class="property-group" id="shape-properties" style="display: none;">
+                                <h5>Фигура</h5>
+                                <div class="property-item">
+                                    <label>Заливка:</label>
+                                    <input type="color" id="shape-fill" value="#000000">
+                                    <button class="no-fill"><i class="fas fa-ban"></i></button>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Обводка:</label>
+                                    <input type="color" id="shape-stroke" value="#000000">
+                                    <button class="no-stroke"><i class="fas fa-ban"></i></button>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Толщина:</label>
+                                    <input type="range" id="stroke-width" min="0" max="50" value="1">
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Стиль обводки:</label>
+                                    <select id="stroke-style">
+                                        <option value="solid">Сплошная</option>
+                                        <option value="dashed">Штриховая</option>
+                                        <option value="dotted">Точечная</option>
+                                        <option value="double">Двойная</option>
+                                        <option value="groove">Утопленная</option>
+                                        <option value="ridge">Выпуклая</option>
+                                        <option value="inset">Внутренняя</option>
+                                        <option value="outset">Внешняя</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Радиус углов:</label>
+                                    <input type="range" id="corner-radius" min="0" max="100" value="0">
+                                </div>
+                            </div>
+                            
+                            <!-- 3D Properties -->
+                            <div class="property-group" id="3d-properties" style="display: none;">
+                                <h5>3D</h5>
+                                <div class="property-item">
+                                    <label>Ось X:</label>
+                                    <input type="range" id="3d-rotate-x" min="-180" max="180" value="0">
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Ось Y:</label>
+                                    <input type="range" id="3d-rotate-y" min="-180" max="180" value="0">
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Ось Z:</label>
+                                    <input type="range" id="3d-rotate-z" min="-180" max="180" value="0">
+                                </div>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <div class="property-item">
+                                    <label>Перспектива:</label>
+                                    <input type="range" id="3d-perspective" min="0" max="1000" value="500">
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Глубина:</label>
+                                    <input type="range" id="3d-depth" min="0" max="500" value="50">
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Материал:</label>
+                                    <select id="3d-material">
+                                        <option value="default">Стандартный</option>
+                                        <option value="metal">Металл</option>
+                                        <option value="glass">Стекло</option>
+                                        <option value="plastic">Пластик</option>
+                                        <option value="wood">Дерево</option>
+                                        <option value="stone">Камень</option>
+                                        <option value="fabric">Ткань</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Animation Properties -->
+                            <div class="property-group" id="animation-properties" style="display: none;">
+                                <h5>Анимация</h5>
+                                <div class="property-item">
+                                    <label>Длительность:</label>
+                                    <input type="number" id="anim-duration" min="0.1" max="60" step="0.1" value="1.0">
+                                    <span>сек</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Задержка:</label>
+                                    <input type="number" id="anim-delay" min="0" max="10" step="0.1" value="0">
+                                    <span>сек</span>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Повторы:</label>
+                                    <input type="number" id="anim-iterations" min="1" max="999" value="1">
+                                    <button class="infinite"><i class="fas fa-infinity"></i></button>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Направление:</label>
+                                    <select id="anim-direction">
+                                        <option value="normal">Нормальное</option>
+                                        <option value="reverse">Обратное</option>
+                                        <option value="alternate">Чередование</option>
+                                        <option value="alternate-reverse">Чередование обратное</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="property-item">
+                                    <label>Функция времени:</label>
+                                    <select id="anim-timing">
+                                        <option value="linear">Линейная</option>
+                                        <option value="ease">Плавный старт/конец</option>
+                                        <option value="ease-in">Плавный старт</option>
+                                        <option value="ease-out">Плавный конец</option>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <option value="ease-in-out">Плавный старт и конец</option>
+                                        <option value="step-start">Шаг в начале</option>
+                                        <option value="step-end">Шаг в конце</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Adjustments Panel -->
+                    <div class="tab-panel" id="adjustments-panel">
+                        <div class="panel-header">
+                            <h4>КОРРЕКЦИЯ</h4>
+                            <button class="panel-btn" id="new-adjustment"><i class="fas fa-plus"></i> Создать</button>
+                        </div>
+                        
+                        <div class="adjustments-list">
+                            <!-- Levels -->
+                            <div class="adjustment-item" data-adjustment="levels">
+                                <div class="adjustment-header">
+                                    <i class="fas fa-chart-bar"></i>
+                                    <span>Уровни</span>
+                                    <button class="adjustment-toggle"><i class="fas fa-chevron-down"></i></button>
+                                </div>
+                                <div class="adjustment-content">
+                                    <div class="histogram" id="histogram">
+                                        <canvas id="histogram-canvas" width="200" height="100"></canvas>
+                                    </div>
+                                    <div class="adjustment-controls">
+                                        <div class="control-item">
+                                            <label>Черный:</label>
+                                            <input type="range" id="levels-black" min="0" max="255" value="0">
+                                            <span>0</span>
+                                        </div>
+                                        <div class="control-item">
+                                            <label>Гамма:</label>
+                                            <input type="range" id="levels-gamma" min="0.1" max="9.9" step="0.1" value="1.0">
+                                            <span>1.0</span>
+                                        </div>
+                                        <div class="control-item">
+                                            <label>Белый:</label>
+                                            <input type="range" id="levels-white" min="0" max="255" value="255">
+                                            <span>255</span>
+                                        </div>
+                                        <div class="control-item">
+                                            <label>Канал:</label>
+                                            <select id="levels-channel">
+                                                <option value="rgb">RGB</option>
+                                                <option value="red">Красный</option>
+                                                <option value="green">Зеленый</option>
+                                                <option value="blue">Синий</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Curves -->
+                            <div class="adjustment-item" data-adjustment="curves">
+                                <div class="adjustment-header">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Кривые</span>
+                                    <button class="adjustment-toggle"><i class="fas fa-chevron-down"></i></button>
+                                </div>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <div class="adjustment-content">
+                                    <div class="curves-canvas-container">
+                                        <canvas id="curves-canvas" width="200" height="200"></canvas>
+                                    </div>
+                                    <div class="adjustment-controls">
+                                        <div class="control-item">
+                                            <label>Канал:</label>
+                                            <select id="curves-channel">
+                                                <option value="rgb">RGB</option>
+                                                <option value="red">Красный</option>
+                                                <option value="green">Зеленый</option>
+                                                <option value="blue">Синий</option>
+                                            </select>
+                                        </div>
+                                        <button class="reset-curves">Сброс</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Color Balance -->
+                            <div class="adjustment-item" data-adjustment="color-balance">
+                                <div class="adjustment-header">
+                                    <i class="fas fa-balance-scale"></i>
+                                    <span>Цветовой баланс</span>
+                                    <button class="adjustment-toggle"><i class="fas fa-chevron-down"></i></button>
+                                </div>
+                                <div class="adjustment-content">
+                                    <div class="adjustment-controls">
+                                        <div class="control-item">
+                                            <label>Циан - Красный:</label>
+                                            <input type="range" id="balance-red" min="-100" max="100" value="0">
+                                            <span>0</span>
+                                        </div>
+                                        <div class="control-item">
+                                            <label>Пурпурный - Зеленый:</label>
+                                            <input type="range" id="balance-green" min="-100" max="100" value="0">
+                                            <span>0</span>
+                                        </div>
+                                        <div class="control-item">
+                                            <label>Желтый - Синий:</label>
+                                            <input type="range" id="balance-blue" min="-100" max="100" value="0">
+                                            <span>0</span>
+                                        </div>
+                                        <div class="radio-group">
+                                            <label><input type="radio" name="balance-tone" value="shadows"> Тени</label>
+                                            <label><input type="radio" name="balance-tone" value="midtones" checked> Средние</label>
+                                            <label><input type="radio" name="balance-tone" value="highlights"> Света</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Hue/Saturation -->
+                            <div class="adjustment-item" data-adjustment="hue-saturation">
+                                <div class="adjustment-header">
+                                    <i class="fas fa-palette"></i>
+                                    <span>Оттенок/Насыщенность</span>
+                                    <button class="adjustment-toggle"><i class="fas fa-chevron-down"></i></button>
+                                </div>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mega Photo Editor Pro | Профессиональный онлайн фоторедактор</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Профессиональный онлайн фоторедактор с нейросетями, слоями, масками, 3D-эффектами, анимацией и пакетной обработкой. Бесплатно, без регистрации.">
+    <meta name="keywords" content="фоторедактор, онлайн, нейросети, слои, маски, 3d, анимация, фильтры, эффекты, ретушь, бесплатно">
+    <meta name="author" content="Mega Photo Editor">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph / Social Media -->
+    <meta property="og:title" content="Mega Photo Editor Pro">
+    <meta property="og:description" content="Профессиональный фоторедактор с ИИ">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://example.com/preview.jpg">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000000'%3E%3Cpath d='M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z'/%3E%3C/svg%3E">
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Base Styles (Critical) -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-primary: #0066ff;
+            --accent-secondary: #7c3aed;
+            --accent-gradient: linear-gradient(135deg, #0066ff, #7c3aed);
+            --border-color: #333333;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --transition: all 0.3s ease;
+        }
+        <script src="script.js"></script>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s;
+        }
+        
+        .loader {
+            text-align: center;
+        }
+        
+        .loader-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loader-text {
+            font-size: 24px;
+            font-weight: 300;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .loader-progress {
+            width: 300px;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <button class="filter-item" data-filter="stack-blur">Стековое</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Noise Filters -->
+                            <div class="filter-category">
+                                <div class="category-title">
+                                    <span>Шум</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="category-items">
+                                    <button class="filter-item" data-filter="add-noise">Добавить шум</button>
+                                    <button class="filter-item" data-filter="despeckle">Удаление шума</button>
+                                    <button class="filter-item" data-filter="median">Медианный</button>
+                                    <button class="filter-item" data-filter="dust-scratches">Пыль и царапины</button>
+                                    <button class="filter-item" data-filter="reduce-noise">Уменьшить шум</button>
+                                    <button class="filter-item" data-filter="grain">Зернистость</button>
+                                    <button class="filter-item" data-filter="film-grain">Кинопленка</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Sharpen Filters -->
+                            <div class="filter-category">
+                                <div class="category-title">
+                                    <span>Резкость</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="category-items">
+                                    <button class="filter-item" data-filter="sharpen">Резкость</button>
+                                    <button class="filter-item" data-filter="sharpen-more">Сильнее</button>
+                                    <button class="filter-item" data-filter="sharpen-edges">По краям</button>
+                                    <button class="filter-item" data-filter="unsharp-mask">Контурная резкость</button>
+                                    <button class="filter-item" data-filter="smart-sharpen">Умная резкость</button>
+                                    <button class="filter-item" data-filter="high-pass">Высокая частота</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Stylize Filters -->
+                            <div class="filter-category">
+                                <div class="category-title">
+                                    <span>Стилизация</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="category-items">
+                                    <button class="filter-item" data-filter="oil-paint">Масляная живопись</button>
+                                    <button class="filter-item" data-filter="watercolor">Акварель</button>
+                                    <button class="filter-item" data-filter="pencil-sketch">Карандаш</button>
+                                    <button class="filter-item" data-filter="charcoal">Уголь</button>
+                                    <button class="filter-item" data-filter="pastel">Пастель</button>
+                                    <button class="filter-item" data-filter="crayon">Мелки</button>
+                                    <button class="filter-item" data-filter="glowing-edges">Светящиеся края</button>
+                                    <button class="filter-item" data-filter="emboss">Тиснение</button>
+                                    <button class="filter-item" data-filter="engrave">Гравюра</button>
+[15.03.2026 23:53] OtecDamen⚫️🦅ジ ꘜ: <div class="channel-item">
+                                <div class="channel-preview" style="background: linear-gradient(90deg, #000, #00f);"></div>
+                                <span>Синий</span>
+                                <i class="fas fa-eye channel-visibility"></i>
+                            </div>
+                            <div class="channel-item">
+                                <div class="channel-preview" style="background: linear-gradient(90deg, #000, #fff);"></div>
+                                <span>Альфа</span>
+                                <i class="fas fa-eye channel-visibility"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Paths Panel -->
+                    <div class="tab-panel" id="paths-panel">
+                        <div class="panel-header">
+                            <h4>КОНТУРЫ</h4>
+                            <button class="panel-btn" id="new-path"><i class="fas fa-plus"></i></button>
+                        </div>
+                        
+                        <div class="paths-list">
+                            <div class="path-item">
+                                <i class="fas fa-vector-square"></i>
+                                <span>Рабочий контур</span>
+                            </div>
+                            <div class="path-item">
+                                <i class="fas fa-vector-square"></i>
+                                <span>Контур 1</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Brushes Panel -->
+                    <div class="tab-panel" id="brushes-panel">
+                        <div class="panel-header">
+                            <h4>КИСТИ</h4>
+                            <button class="panel-btn" id="new-brush"><i class="fas fa-plus"></i></button>
+                        </div>
+                        
+                        <div class="brushes-list">
+                            <div class="brush-item active">
+                                <div class="brush-preview"></div>
+                                <span>Мягкая круглая</span>
+                            </div>
+                            <div class="brush-item">
+                                <div class="brush-preview"></div>
+                                <span>Жесткая круглая</span>
+                            </div>
+                            <div class="brush-item">
+                                <div class="brush-preview"></div>
+                                <span>Аэрограф</span>
+                            </div>
+                            <div class="brush-item">
+                                <div class="brush-preview"></div>
+                                <span>Карандаш</span>
+                            </div>
+                            <div class="brush-item">
+                                <div class="brush-preview"></div>
+                                <span>Мел</span>
+                            </div>
+                            <div class="brush-item">
+                                <div class="brush-preview"></div>
+                                <span>Звезда</span>
+                            </div>
+                            <div class="brush-item">
+                                <div class="brush-preview"></div>
+                                <span>Трава</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Swatches Panel -->
+                    <div class="tab-panel" id="swatches-panel">
+                        <div class="panel-header">
+                            <h4>ОБРАЗЦЫ</h4>
+                            <button class="panel-btn" id="new-swatch"><i class="fas fa-plus"></i></button>
+                        </div>
+                        
+                        <div class="swatches-grid">
